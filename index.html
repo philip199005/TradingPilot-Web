@@ -3,24 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TradingPilot AI 2.1</title>
+<title>TradingPilot AI 3.0</title>
 <style>
 body{background:#0b1426;color:white;font-family:Arial;margin:0;padding:18px}
 main{max-width:520px;margin:auto}
 h1{color:#81ebc3}
 section{background:#1b2a44;padding:18px;border-radius:15px;margin:15px 0}
-button{padding:14px;border:0;border-radius:10px;margin:4px;font-weight:bold;background:#81ebc3}
+button{padding:13px;border:0;border-radius:10px;margin:4px;font-weight:bold;background:#81ebc3;color:#09251b}
 .stop{background:#ff969c}
 small{color:#b9c8dc}
 li{margin:8px 0}
+.price{font-size:22px;font-weight:bold}
 </style>
 </head>
 <body>
 <main>
-<h1>TradingPilot AI 2.1</h1>
-<p>🧪 SIMULATOR – Inga riktiga pengar</p>
+<h1>TradingPilot AI 3.0</h1>
+<p>📊 Marknadsbevakning + handelssimulator</p>
+<p><small>Ingen riktig handel är aktiverad.</small></p>
 
 <section>
+<h2>💰 Kapital</h2>
 <h2 id="saldo">1 000,00 kr</h2>
 <p id="status">Stoppad</p>
 <button onclick="start()">🟢 KÖR</button>
@@ -29,42 +32,49 @@ li{margin:8px 0}
 </section>
 
 <section>
-<h2>Handel</h2>
+<h2>📈 Aktiekurser</h2>
+<button onclick="hamtaKurser()">Uppdatera kurser</button>
+<p>🍎 Apple: <span id="AAPL">–</span></p>
+<p>💻 Microsoft: <span id="MSFT">–</span></p>
+<p>🚀 Nvidia: <span id="NVDA">–</span></p>
+<p>🚗 Tesla: <span id="TSLA">–</span></p>
+<p id="kursstatus">Väntar på kursdata</p>
+<small>Priser i USD. Kursdata kan vara fördröjd.</small>
+</section>
+
+<section>
+<h2>📊 Simulator</h2>
 <p id="position">Ingen öppen position</p>
 <p id="resultat">Realiserat resultat: 0 kr</p>
 <p id="affarer">Avslutade affärer: 0</p>
 </section>
 
 <section>
-<h2>Riskregler</h2>
+<h2>🛡️ Riskregler</h2>
 <p>Max köp: 30 % av kapitalet</p>
 <p>Dagsförlustgräns: 50 %</p>
 <p>Positioner får behållas över natten.</p>
-<small>Hög risk. Endast simulator.</small>
+<small>Hög risk. Dessa inställningar används endast i simulatorn.</small>
 </section>
 
 <section>
-<h2>AI-agenter</h2>
+<h2>🧠 AI-agenter</h2>
 <p>Marknad • Teknik • Nyheter • Bull/Bear</p>
 <p>USA • Vinst • Risk • Beslut</p>
-<small>Agenterna är ännu inte anslutna.</small>
+<small>Agenterna är planerade men ännu inte aktiva.</small>
 </section>
 
 <section>
-<h2>Handelslogg</h2>
+<h2>📋 Handelslogg</h2>
 <button onclick="handel()">Testa nästa steg</button>
 <ul id="logg"></ul>
-</section>
-
-<section>
-<h2>Notiser</h2>
-<p>Vinster och förluster visas i handelsloggen.</p>
-<small>Pushnotiser kommer i en senare version.</small>
 </section>
 </main>
 
 <script>
-const KEY="TradingPilot21";
+const API="https://tradingpilot-api.philiphultberg.workers.dev";
+const KEY="TradingPilot30";
+
 let data={
  saldo:1000,
  antal:0,
@@ -76,13 +86,14 @@ let data={
  dag:new Date().toDateString(),
  logg:[]
 };
+
 let aktiv=false;
 let timer=null;
 
 try{
  const sparat=JSON.parse(localStorage.getItem(KEY));
  if(sparat && Number.isFinite(sparat.saldo)){
-   data={...data,...sparat};
+  data={...data,...sparat};
  }
 }catch(e){}
 
@@ -129,16 +140,57 @@ function visa(){
   lista.appendChild(rad);
  });
 
- try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){}
+}
+
+async function hamtaKurser(){
+ const symboler=["AAPL","MSFT","NVDA","TSLA"];
+ const status=document.getElementById("kursstatus");
+ status.textContent="Hämtar kurser...";
+
+ let lyckade=0;
+
+ await Promise.all(symboler.map(async symbol=>{
+  try{
+   const response=await fetch(
+    API+"/api/price?symbol="+symbol
+   );
+
+   if(!response.ok)throw new Error("API-fel");
+
+   const info=await response.json();
+   const pris=Number(info.price);
+
+   if(!Number.isFinite(pris)||pris<=0){
+    throw new Error("Ogiltigt pris");
+   }
+
+   document.getElementById(symbol).textContent=
+    pris.toFixed(2)+" USD";
+
+   lyckade++;
+  }catch(e){
+   document.getElementById(symbol).textContent=
+    "Kunde inte hämtas";
+  }
+ }));
+
+ status.textContent=
+  "Uppdaterade "+lyckade+" av 4 kurser • "+
+  new Date().toLocaleTimeString("sv-SE");
 }
 
 function start(){
  if(aktiv)return;
+
  if(kapital()<=data.dagstart*0.5){
   logga("Dagsförlustgränsen hindrar start.");
   visa();
   return;
  }
+
  aktiv=true;
  logga("Automatisk simulator startad");
  timer=setInterval(handel,30000);
@@ -157,6 +209,7 @@ function handel(){
  if(!aktiv)return;
 
  const idag=new Date().toDateString();
+
  if(idag!==data.dag){
   data.dag=idag;
   data.dagstart=kapital();
@@ -172,6 +225,7 @@ function handel(){
  if(data.antal===0){
   data.pris=100;
   data.inkop=100;
+
   const belopp=Math.min(data.saldo,kapital()*0.30);
   const antal=Math.floor(belopp/data.pris);
 
@@ -187,14 +241,22 @@ function handel(){
   logga("TESTKÖP: "+antal+" enheter");
  }else{
   const forandring=(Math.random()-0.5)*0.16;
-  data.pris=Math.round(data.inkop*(1+forandring)*100)/100;
+
+  data.pris=Math.round(
+   data.inkop*(1+forandring)*100
+  )/100;
 
   const vinst=data.antal*(data.pris-data.inkop);
+
   data.saldo+=data.antal*data.pris;
   data.resultat+=vinst;
   data.affarer++;
 
-  logga((vinst>=0?"🟢 VINST: ":"🔴 FÖRLUST: ")+pengar(vinst));
+  logga(
+   (vinst>=0?"🟢 VINST: ":"🔴 FÖRLUST: ")+
+   pengar(vinst)
+  );
+
   data.antal=0;
  }
 
@@ -209,17 +271,27 @@ function handel(){
 
 function reset(){
  if(!confirm("Vill du återställa simulatorn?"))return;
+
  stop();
+
  data={
-  saldo:1000,antal:0,inkop:100,pris:100,
-  resultat:0,affarer:0,dagstart:1000,
-  dag:new Date().toDateString(),logg:[]
+  saldo:1000,
+  antal:0,
+  inkop:100,
+  pris:100,
+  resultat:0,
+  affarer:0,
+  dagstart:1000,
+  dag:new Date().toDateString(),
+  logg:[]
  };
+
  logga("Simulator återställd");
  visa();
 }
 
 visa();
+hamtaKurser();
 </script>
 </body>
 </html>

@@ -2,60 +2,62 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TradingPilot AI 3.2</title>
 <style>
+*{box-sizing:border-box}
 body{
- background:#0b1426;
- color:white;
- font-family:Arial,sans-serif;
- margin:0;
- padding:18px
+ margin:0;padding:16px;
+ background:#0b1426;color:#fff;
+ font-family:Arial,sans-serif
 }
-main{max-width:520px;margin:auto}
+main{max-width:540px;margin:auto}
 h1{color:#81ebc3}
 section{
  background:#1b2a44;
  padding:18px;
- border-radius:15px;
- margin:15px 0
+ margin:14px 0;
+ border-radius:15px
 }
 button{
- padding:13px;
+ background:#81ebc3;
+ color:#09251b;
  border:0;
  border-radius:10px;
+ padding:13px;
  margin:4px;
  font-weight:bold;
- background:#81ebc3;
- color:#09251b
+ cursor:pointer
 }
+button:disabled{opacity:.45}
 .stop{background:#ff969c}
 small{color:#b9c8dc}
-li{margin:8px 0}
 .buy{color:#81ebc3}
 .sell{color:#ff969c}
 .wait{color:#ffd080}
+.error{color:#ff969c}
+li{margin:8px 0}
 </style>
 </head>
 <body>
 <main>
 
 <h1>TradingPilot AI 3.2</h1>
-<p>📊 Marknadsanalys och handelssimulator</p>
-<small>Ingen riktig handel är aktiverad.</small>
+<p>Marknadsanalys och handelssimulator</p>
+<p><small>Endast simulering. Ingen riktig handel.</small></p>
 
 <section>
 <h2>💰 Kapital</h2>
 <h2 id="saldo">1 000,00 kr</h2>
-<p id="status">Stoppad</p>
-<button onclick="start()">🟢 KÖR</button>
-<button class="stop" onclick="stop()">🔴 STOPP</button>
-<button onclick="reset()">Återställ</button>
+<p id="status">Startar...</p>
+<button id="startBtn">🟢 KÖR</button>
+<button id="stopBtn" class="stop">🔴 STOPP</button>
+<button id="resetBtn">Återställ</button>
 </section>
 
 <section>
 <h2>📈 Aktiekurser</h2>
-<button onclick="hamtaKurser()">Uppdatera kurser</button>
+<button id="pricesBtn">Uppdatera kurser</button>
 <p>🍎 Apple: <span id="AAPL">–</span></p>
 <p>💻 Microsoft: <span id="MSFT">–</span></p>
 <p>🚀 Nvidia: <span id="NVDA">–</span></p>
@@ -66,14 +68,12 @@ li{margin:8px 0}
 
 <section>
 <h2>🧠 Trendanalys</h2>
-<button onclick="analyseraAlla()">Analysera marknaden</button>
-<div id="analyser">
-<p>Ingen analys genomförd ännu.</p>
-</div>
-<small>
+<button id="analysisBtn">Analysera marknaden</button>
+<div id="analyser">Ingen analys genomförd ännu.</div>
+<p><small>
 SMA 5 och SMA 20 beräknas från historiska
 stängningskurser. Signaler är endast för test.
-</small>
+</small></p>
 </section>
 
 <section>
@@ -81,6 +81,7 @@ stängningskurser. Signaler är endast för test.
 <p id="position">Ingen öppen position</p>
 <p id="resultat">Realiserat resultat: 0 kr</p>
 <p id="affarer">Avslutade affärer: 0</p>
+<button id="stepBtn">Testa nästa steg</button>
 </section>
 
 <section>
@@ -90,6 +91,431 @@ stängningskurser. Signaler är endast för test.
 <p>Positioner får behållas över natten.</p>
 <small>
 Hög risk. Endast simulator.
-Förlustgränsen garanterar inte ett maximalt utfall.
+Förlustgränsen är ingen garanti mot större förluster.
 </small>
-</section
+</section>
+
+<section>
+<h2>🤖 Analysroller</h2>
+<p>Marknad • Teknik • Nyheter • Bull/Bear</p>
+<p>USA • Vinst • Risk • Beslut</p>
+<small>
+Endast regelbaserad SMA-analys är implementerad.
+AI-agenterna är ännu inte aktiva.
+</small>
+</section>
+
+<section>
+<h2>📋 Handelslogg</h2>
+<ul id="logg"></ul>
+</section>
+
+<section>
+<h2>🔧 Systemstatus</h2>
+<p id="systemstatus">Initierar...</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const API =
+ "https://tradingpilot-api.philiphultberg.workers.dev";
+
+const SYMBOLER = ["AAPL","MSFT","NVDA","TSLA"];
+const KEY = "TradingPilot32Fixed";
+
+const $ = id => document.getElementById(id);
+
+let data = {
+ saldo:1000,
+ antal:0,
+ inkop:100,
+ pris:100,
+ resultat:0,
+ affarer:0,
+ dagstart:1000,
+ dag:new Date().toDateString(),
+ logg:[]
+};
+
+let aktiv = false;
+let timer = null;
+
+function pengar(n){
+ return Number(n).toLocaleString("sv-SE",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ })+" kr";
+}
+
+function kapital(){
+ return data.saldo + data.antal * data.pris;
+}
+
+function logga(text){
+ data.logg.unshift(
+  new Date().toLocaleTimeString("sv-SE")+" "+text
+ );
+ data.logg = data.logg.slice(0,30);
+}
+
+function spara(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){
+  $("systemstatus").textContent =
+   "Varning: kunde inte spara historiken.";
+ }
+}
+
+function visa(){
+ $("saldo").textContent = pengar(kapital());
+ $("status").textContent =
+  aktiv ? "Simulator igång" : "Stoppad";
+
+ $("startBtn").disabled = aktiv;
+ $("stopBtn").disabled = !aktiv;
+
+ $("position").textContent = data.antal
+  ? data.antal+" testenheter, värde "+
+    pengar(data.antal*data.pris)
+  : "Ingen öppen position";
+
+ $("resultat").textContent =
+  "Realiserat resultat: "+pengar(data.resultat);
+
+ $("affarer").textContent =
+  "Avslutade affärer: "+data.affarer;
+
+ const lista = $("logg");
+ lista.replaceChildren();
+
+ data.logg.forEach(text=>{
+  const li=document.createElement("li");
+  li.textContent=text;
+  lista.appendChild(li);
+ });
+
+ spara();
+}
+
+function stopp(meddelande="Simulator stoppad"){
+ aktiv=false;
+ if(timer!==null){
+  clearInterval(timer);
+  timer=null;
+ }
+ logga(meddelande);
+ visa();
+}
+
+function kontrolleraDag(){
+ const idag=new Date().toDateString();
+ if(idag!==data.dag){
+  data.dag=idag;
+  data.dagstart=kapital();
+  logga("Ny simulerad handelsdag.");
+ }
+}
+
+function gransNadd(){
+ return kapital() <= data.dagstart*0.5;
+}
+
+function start(){
+ kontrolleraDag();
+
+ if(aktiv)return;
+
+ if(gransNadd()){
+  logga("Start spärrad av dagsförlustgränsen.");
+  visa();
+  return;
+ }
+
+ aktiv=true;
+ logga("Automatisk testsimulator startad.");
+ timer=setInterval(handla,30000);
+ visa();
+}
+
+function handla(){
+ if(!aktiv)return;
+
+ kontrolleraDag();
+
+ if(gransNadd()){
+  stopp("Dagsförlustgränsen nådd.");
+  return;
+ }
+
+ if(data.antal===0){
+  data.pris=100;
+  data.inkop=100;
+
+  const belopp=Math.min(
+   data.saldo,
+   kapital()*0.30
+  );
+
+  const antal=Math.floor(belopp/data.pris);
+
+  if(antal<1){
+   stopp("För lite kapital för testköp.");
+   return;
+  }
+
+  data.antal=antal;
+  data.saldo-=antal*data.pris;
+
+  logga(
+   "TESTKÖP: "+antal+
+   " enheter för "+pengar(antal*data.pris)
+  );
+ }else{
+  const forandring=(Math.random()-0.5)*0.16;
+
+  data.pris=Math.round(
+   data.inkop*(1+forandring)*100
+  )/100;
+
+  const vinst=data.antal*(data.pris-data.inkop);
+
+  data.saldo+=data.antal*data.pris;
+  data.resultat+=vinst;
+  data.affarer++;
+
+  logga(
+   (vinst>=0?"🟢 TESTVINST: ":"🔴 TESTFÖRLUST: ")+
+   pengar(vinst)
+  );
+
+  data.antal=0;
+ }
+
+ visa();
+
+ if(gransNadd()){
+  stopp("Dagsförlustgränsen nådd.");
+ }
+}
+
+function reset(){
+ if(!confirm("Återställa simulatorns saldo och historik?")){
+  return;
+ }
+
+ if(timer!==null)clearInterval(timer);
+ timer=null;
+ aktiv=false;
+
+ data={
+  saldo:1000,
+  antal:0,
+  inkop:100,
+  pris:100,
+  resultat:0,
+  affarer:0,
+  dagstart:1000,
+  dag:new Date().toDateString(),
+  logg:[]
+ };
+
+ logga("Simulator återställd.");
+ visa();
+}
+
+async function hamtaKurser(){
+ $("kursstatus").textContent="Hämtar kurser...";
+ $("pricesBtn").disabled=true;
+
+ let lyckade=0;
+
+ try{
+  await Promise.all(SYMBOLER.map(async symbol=>{
+   try{
+    const response=await fetch(
+     API+"/api/price?symbol="+symbol
+    );
+
+    if(!response.ok){
+     throw new Error("HTTP "+response.status);
+    }
+
+    const info=await response.json();
+    const pris=Number(info.price);
+
+    if(!Number.isFinite(pris)||pris<=0){
+     throw new Error("Ogiltigt pris");
+    }
+
+    $(symbol).textContent=pris.toFixed(2)+" USD";
+    lyckade++;
+   }catch(e){
+    $(symbol).textContent="Kunde inte hämtas";
+   }
+  }));
+
+  $("kursstatus").textContent=
+   "Uppdaterade "+lyckade+" av 4 • "+
+   new Date().toLocaleTimeString("sv-SE");
+ }finally{
+  $("pricesBtn").disabled=false;
+ }
+}
+
+function sma(priser,period){
+ if(priser.length<period)return null;
+
+ const urval=priser.slice(-period);
+ return urval.reduce((summa,p)=>summa+p,0)/period;
+}
+
+async function analysera(symbol){
+ const response=await fetch(
+  API+"/api/history?symbol="+symbol
+ );
+
+ if(!response.ok){
+  throw new Error("HTTP "+response.status);
+ }
+
+ const info=await response.json();
+
+ if(!Array.isArray(info.values)){
+  throw new Error("Historik saknas");
+ }
+
+ const rader=info.values
+  .map(r=>({
+   date:r.date,
+   close:Number(r.close)
+  }))
+  .filter(r=>
+   r.date &&
+   Number.isFinite(r.close) &&
+   r.close>0
+  )
+  .sort((a,b)=>a.date.localeCompare(b.date));
+
+ const unika=[
+  ...new Map(rader.map(r=>[r.date,r])).values()
+ ];
+
+ const priser=unika.map(r=>r.close);
+
+ if(priser.length<21){
+  throw new Error("Minst 21 handelsdagar krävs");
+ }
+
+ const aktuell5=sma(priser,5);
+ const aktuell20=sma(priser,20);
+
+ const tidigare=priser.slice(0,-1);
+ const tidigare5=sma(tidigare,5);
+ const tidigare20=sma(tidigare,20);
+
+ let signal="AVVAKTA";
+ let klass="wait";
+
+ if(tidigare5<=tidigare20 &&
+    aktuell5>aktuell20){
+  signal="KÖP";
+  klass="buy";
+ }
+
+ if(tidigare5>=tidigare20 &&
+    aktuell5<aktuell20){
+  signal="SÄLJ";
+  klass="sell";
+ }
+
+ return {
+  symbol,
+  signal,
+  klass,
+  sma5:aktuell5,
+  sma20:aktuell20,
+  date:unika[unika.length-1].date
+ };
+}
+
+async function analyseraAlla(){
+ const ruta=$("analyser");
+ ruta.textContent="Analyserar marknaden...";
+ $("analysisBtn").disabled=true;
+
+ try{
+  const resultat=await Promise.all(
+   SYMBOLER.map(async symbol=>{
+    try{
+     return await analysera(symbol);
+    }catch(e){
+     return {symbol,error:e.message};
+    }
+   })
+  );
+
+  ruta.replaceChildren();
+
+  resultat.forEach(r=>{
+   const p=document.createElement("p");
+
+   if(r.error){
+    p.className="error";
+    p.textContent=r.symbol+": "+r.error;
+   }else{
+    p.className=r.klass;
+    p.textContent=
+     r.symbol+" • "+r.signal+
+     " | SMA5: "+r.sma5.toFixed(2)+
+     " | SMA20: "+r.sma20.toFixed(2)+
+     " | "+r.date;
+   }
+
+   ruta.appendChild(p);
+  });
+ }catch(e){
+  ruta.textContent="Analysen kunde inte genomföras.";
+ }finally{
+  $("analysisBtn").disabled=false;
+ }
+}
+
+function init(){
+ try{
+  const sparat=JSON.parse(localStorage.getItem(KEY));
+
+  if(
+   sparat &&
+   Number.isFinite(sparat.saldo) &&
+   Array.isArray(sparat.logg)
+  ){
+   data={...data,...sparat};
+  }
+ }catch(e){}
+
+ $("startBtn").addEventListener("click",start);
+ $("stopBtn").addEventListener("click",()=>stopp());
+ $("resetBtn").addEventListener("click",reset);
+ $("stepBtn").addEventListener("click",handla);
+ $("pricesBtn").addEventListener("click",hamtaKurser);
+ $("analysisBtn").addEventListener("click",analyseraAlla);
+
+ $("systemstatus").textContent=
+  "JavaScript startat. Knapparna är aktiva.";
+
+ visa();
+ hamtaKurser();
+}
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",init);
+}else{
+ init();
+}
+</script>
+</body>
+</html>

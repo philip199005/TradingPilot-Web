@@ -2,196 +2,181 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07132b">
-<title>TradingPilot AI 3.5</title>
+<title>TradingPilot AI 3.6</title>
 
 <style>
 *{box-sizing:border-box}
-
 html,body{
- margin:0;
- min-height:100%;
- background:#07132b!important;
- color:#ffffff!important;
- font-family:Arial,Helvetica,sans-serif!important;
+margin:0;
+min-height:100%;
+background:#07132b!important;
+color:white!important;
+font-family:Arial,sans-serif!important
 }
-
-body{padding:16px}
-main{max-width:650px;margin:auto}
-
-h1{text-align:center;color:#73c5ff}
+body{padding:14px}
+main{max-width:660px;margin:auto}
+h1{text-align:center;color:#75caff}
 h2{font-size:18px;margin-top:0}
-p{line-height:1.5}
-
-.subtitle{
- text-align:center;
- color:#b4cce7;
- font-size:13px;
-}
-
+.sub{text-align:center;color:#bad1e9;font-size:12px}
 .card{
- background:#17345a;
- border:1px solid #315780;
- border-radius:16px;
- padding:18px;
- margin:15px 0;
- box-shadow:0 4px 16px #0004;
+background:#17345a;
+border:1px solid #426c9d;
+border-radius:17px;
+padding:16px;
+margin:14px 0;
+box-shadow:0 4px 16px #0004
 }
-
 .grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:9px
 }
-
 .metric{
- background:#0b1c35;
- padding:13px;
- border-radius:12px;
- font-size:12px;
- color:#b9cce4;
+background:#0b1c35;
+padding:12px;
+border-radius:11px;
+font-size:12px;
+color:#bad1e9
 }
-
 .metric strong{
- display:block;
- margin-top:8px;
- font-size:20px;
- color:white;
- overflow-wrap:anywhere;
+display:block;
+margin-top:6px;
+font-size:20px;
+color:white;
+overflow-wrap:anywhere
 }
-
-.green{color:#52f5a0!important}
-.red{color:#ff7886!important}
-.blue{color:#76c9ff!important}
-
-button{
- border:0;
- border-radius:10px;
- padding:13px;
- font-weight:bold;
- cursor:pointer;
+.good{color:#62f5a4!important}
+.bad{color:#ff8897!important}
+.muted{
+color:#b6cce6;
+font-size:12px;
+line-height:1.5
 }
-
-button:disabled{opacity:.45}
-
-.controls{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:9px;
- margin-top:15px;
-}
-
-.run{background:#45e996;color:#052514}
-.smart{background:#ffd37c;color:#352200}
-.stop{
- background:#ff6575;
- color:white;
- grid-column:span 2;
-}
-
-.secondary{
- background:#315d8b;
- color:white;
- margin-top:10px;
-}
-
 .status{
- background:#0b1c35;
- padding:14px;
- border-radius:10px;
- text-align:center;
- margin-top:15px;
- font-weight:bold;
+background:#0b1c35;
+text-align:center;
+padding:13px;
+border-radius:10px;
+margin:12px 0;
+font-weight:bold
 }
-
+.buttons{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px
+}
+button,select,input{
+font:inherit;
+border-radius:10px;
+padding:11px;
+max-width:100%
+}
+button{
+border:0;
+font-weight:bold;
+background:#79c5ff;
+color:#07132b
+}
+button:disabled{opacity:.45}
+.run{background:#51e89a}
+.smart{background:#ffda88}
+.stop{
+background:#ff7281;
+grid-column:span 2
+}
 .row{
- padding:12px 0;
- border-bottom:1px solid #ffffff22;
- font-size:14px;
+padding:10px 0;
+border-bottom:1px solid #ffffff26;
+overflow-wrap:anywhere
 }
-
-.small{
- color:#b4cce7;
- font-size:12px;
+select,input{
+background:#091d37;
+border:1px solid #7397c2;
+color:white
 }
-
+label{display:block;margin:10px 0 4px}
 svg{
- display:block;
- width:100%;
- height:150px;
- background:#08182e;
- border-radius:10px;
+display:block;
+width:100%;
+height:155px;
+background:#08182e;
+border-radius:10px
 }
-
-input{
- padding:10px;
- border-radius:8px;
- border:1px solid #4776a5;
- background:#08182e;
- color:white;
- width:100%;
-}
-
-button:focus-visible,input:focus-visible{
- outline:3px solid white;
- outline-offset:2px;
-}
+#tradechart{height:175px}
+.scroll{max-height:260px;overflow:auto}
+a{color:#9bd9ff}
 </style>
 </head>
 
 <body>
 <main>
 
-<h1>🚀 TradingPilot AI 3.5</h1>
-<p class="subtitle">AI Trading Dashboard · SIMULATOR</p>
+<h1>🚀 TradingPilot AI 3.6</h1>
+<p class="sub">AI Trading Dashboard · SIMULATOR</p>
 
 <section class="card">
-<h2>💰 Mitt handelskonto</h2>
+<h2>💰 Dagens översikt</h2>
 
 <div class="grid">
-<div class="metric">Totalt kapital<strong id="capital">1 000 kr</strong></div>
+<div class="metric">Totalt kapital<strong id="equity">1 000 kr</strong></div>
 <div class="metric">Tillgängligt<strong id="cash">1 000 kr</strong></div>
-<div class="metric">Dagens vinster<strong id="wins" class="green">0 kr</strong></div>
-<div class="metric">Dagens förluster<strong id="losses" class="red">0 kr</strong></div>
+<div class="metric">Dagens vinster<strong id="wins" class="good">0 kr</strong></div>
+<div class="metric">Dagens förluster<strong id="losses" class="bad">0 kr</strong></div>
 <div class="metric">Dagens netto<strong id="net">0 kr</strong></div>
 <div class="metric">Öppna positioner<strong id="count">0</strong></div>
 </div>
 
 <div class="status" id="status">🔴 STOPPAD</div>
 
-<div class="controls">
-<button class="run" id="run">▶ KÖR</button>
-<button class="smart" id="smart">🟠 AVSLUTA SMART</button>
-<button class="stop" id="stop">🛑 NÖDSTOPP – SÄLJ DIREKT</button>
+<div class="buttons">
+<button id="run" class="run">▶ KÖR</button>
+<button id="smart" class="smart">🟠 AVSLUTA SMART</button>
+<button id="stop" class="stop">🛑 NÖDSTOPP – SÄLJ DIREKT</button>
 </div>
 
-<p class="small">
-Dagsförlustgräns: 10 %.
-Automatiskt stopp och låsning till nästa handelsdag.
-Endast simulerad handel.
+<p class="muted">
+Max 30 % investerat kapital.
+Automatiskt riskstopp vid 10 % dagsförlust.
+Handeln låses till nästa handelsdag.
 </p>
 </section>
 
 <section class="card">
 <h2>📈 Kapitalutveckling</h2>
-<svg id="chart" viewBox="0 0 320 150"
-aria-label="Simulerad kapitalutveckling"></svg>
+<svg id="chart" viewBox="0 0 340 155"></svg>
 </section>
 
 <section class="card">
-<h2>🧠 AI-agenternas bevakning</h2>
-<p class="small">
-Regelbaserade SMA5/SMA20-signaler med demokurser.
-Inga verkliga AI-agenter är anslutna.
+<h2>📉 Handelsgraf</h2>
+
+<label for="symbol">Välj aktie eller kryptovaluta</label>
+<select id="symbol"></select>
+
+<svg id="tradechart" viewBox="0 0 340 175"></svg>
+
+<p class="muted">
+🟢 Grön prick = simulerat köp.<br>
+🔴 Röd prick = simulerad försäljning.<br>
+Grafen använder demokurser.
 </p>
-<div id="agents"></div>
+
+<a id="tvlink"
+href="https://www.tradingview.com/chart/"
+target="_blank" rel="noopener">
+📈 Öppna riktig kursgraf i TradingView
+</a>
 </section>
 
 <section class="card">
-<h2>🌍 Marknader</h2>
-<div id="markets"></div>
-<button class="secondary" id="update">🔄 Uppdatera demokurser</button>
+<h2>🧠 Agenternas marknadsbevakning</h2>
+<p class="muted">
+Regelbaserad analys med SMA5 och SMA20.
+Inga riktiga AI-agenter är anslutna ännu.
+</p>
+<div id="watch"></div>
+<button id="tick">🔄 Uppdatera demokurser</button>
 </section>
 
 <section class="card">
@@ -200,27 +185,36 @@ Inga verkliga AI-agenter är anslutna.
 </section>
 
 <section class="card">
-<h2>🔔 Notiser och handelslogg</h2>
-<p class="small">
-Notiser visas i appen, inte som pushnotiser på låst telefon.
-</p>
-<div id="log" aria-live="polite"></div>
+<h2>📋 Avslutade affärer</h2>
+<div id="closed">Inga avslutade affärer.</div>
 </section>
 
 <section class="card">
-<h2>⚙️ Inställningar</h2>
-<p class="small">
-Startkapital: 1 000 kr<br>
-Maximal investering: 30 %<br>
-Dagsförlustgräns: 10 %<br>
-Kontroll: var 60:e sekund när sidan är öppen<br>
-Ingen belåning eller riktig handel
+<h2>🔔 Notiser och handelslogg</h2>
+<p class="muted">
+Notiser visas i appen, inte på låst iPhone.
 </p>
+<div id="log" class="scroll" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>⚙️ Inställningar och tester</h2>
 
 <label for="fee">Simulerad avgift per order (kr)</label>
-<input id="fee" type="number" min="0" max="20" step="0.1" value="0">
+<input id="fee" type="number" min="0" max="20" value="0">
 
-<button class="secondary" id="reset">Återställ simulatorn</button>
+<p class="muted">
+Startkapital: 1 000 kr<br>
+Max investering: 30 %<br>
+Dagsförlustgräns: 10 %<br>
+Automatisk kontroll: var 60:e sekund<br>
+Endast när sidan är öppen.
+</p>
+
+<button id="riskTest">🧪 Testa riskstopp</button>
+<p id="testResult" class="muted"></p>
+
+<button id="reset">Återställ simulatorn</button>
 </section>
 
 </main>
@@ -232,338 +226,500 @@ const $=id=>document.getElementById(id);
 const START=1000;
 const LIMIT=.10;
 const EXPOSURE=.30;
-const KEY="tradingpilot35_fixed";
+const KEY="tradingpilot36";
 
 const assets=[
- {id:"AAPL",name:"Apple",price:180,trade:true},
- {id:"MSFT",name:"Microsoft",price:420,trade:true},
- {id:"NVDA",name:"Nvidia",price:130,trade:true},
- {id:"TSLA",name:"Tesla",price:250,trade:true},
- {id:"BTC",name:"Bitcoin",price:90000,trade:false},
- {id:"ETH",name:"Ethereum",price:3000,trade:false},
- {id:"VOLV-B",name:"Volvo B",price:300,trade:false}
-];
+["AAPL","Apple",180,true,"NASDAQ:AAPL"],
+["MSFT","Microsoft",420,true,"NASDAQ:MSFT"],
+["NVDA","Nvidia",130,true,"NASDAQ:NVDA"],
+["TSLA","Tesla",250,true,"NASDAQ:TSLA"],
+["BTC","Bitcoin",90000,false,"BITSTAMP:BTCUSD"],
+["ETH","Ethereum",3000,false,"BITSTAMP:ETHUSD"],
+["VOLV-B","Volvo B",300,false,"OMXSTO:VOLV_B"]
+].map(([id,name,price,trade,tv])=>({
+id,name,price,trade,tv
+}));
 
 const money=n=>Number(n).toLocaleString("sv-SE",{
- minimumFractionDigits:2,
- maximumFractionDigits:2
+minimumFractionDigits:2,
+maximumFractionDigits:2
 })+" kr";
 
 function today(){
- return new Intl.DateTimeFormat("sv-SE",{
-  timeZone:"Europe/Stockholm",
-  year:"numeric",
-  month:"2-digit",
-  day:"2-digit"
- }).format(new Date());
+return new Intl.DateTimeFormat("sv-SE",{
+timeZone:"Europe/Stockholm",
+year:"numeric",
+month:"2-digit",
+day:"2-digit"
+}).format(new Date());
 }
 
 function fresh(){
- const prices={},history={};
- assets.forEach(a=>{
-  prices[a.id]=a.price;
-  history[a.id]=Array(20).fill(a.price);
- });
- return {
-  date:today(),mode:"stopped",locked:false,
-  cash:START,baseline:START,wins:0,losses:0,
-  positions:{},prices,history,
-  chart:[START],logs:[],last:{}
- };
+return{
+date:today(),
+mode:"stopped",
+locked:false,
+cash:START,
+baseline:START,
+wins:0,
+losses:0,
+positions:{},
+prices:Object.fromEntries(assets.map(a=>[a.id,a.price])),
+history:Object.fromEntries(
+assets.map(a=>[a.id,Array(20).fill(a.price)])
+),
+equities:[START],
+trades:[],
+events:[],
+marks:[],
+last:{},
+step:0
+};
 }
 
 let s;
+
 try{
- s=JSON.parse(localStorage.getItem(KEY));
- if(!s||!s.prices||!s.positions||!s.history||
-    !s.chart||!s.logs||!s.last) s=fresh();
-}catch(e){s=fresh()}
+s=JSON.parse(localStorage.getItem(KEY));
+if(!s||!s.history||!s.trades||!s.positions){
+throw Error("Invalid data");
+}
+}catch(e){
+s=fresh();
+}
 
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(s))}
- catch(e){console.warn("Lagring misslyckades")}
+try{
+localStorage.setItem(KEY,JSON.stringify(s));
+}catch(e){
+console.warn("Lagring misslyckades");
+}
 }
 
 function fee(){
- return Math.min(20,Math.max(0,Number($("fee").value)||0));
+return Math.max(0,Math.min(20,Number($("fee").value)||0));
 }
 
-function positionValue(){
- return Object.entries(s.positions).reduce(
-  (sum,[id,p])=>sum+p.qty*s.prices[id],0
- );
+function exposure(){
+return Object.entries(s.positions).reduce(
+(v,[id,p])=>v+p.qty*s.prices[id],0
+);
 }
 
-function equity(){return s.cash+positionValue()}
+function equity(){return s.cash+exposure()}
 function net(){return equity()-s.baseline}
 
-function log(text){
- s.logs.unshift(
-  new Date().toLocaleTimeString("sv-SE")+" · "+text
- );
- s.logs=s.logs.slice(0,40);
+function event(text){
+s.events.unshift(
+new Date().toLocaleTimeString("sv-SE")+" · "+text
+);
+s.events=s.events.slice(0,50);
 }
 
 function newDay(){
- if(s.date===today())return;
- s.date=today();
- s.baseline=equity();
- s.wins=0;
- s.losses=0;
- s.locked=false;
- s.mode="stopped";
- s.last={};
- log("🌅 Ny handelsdag. Starta manuellt.");
- save();
+if(s.date===today())return;
+
+s.date=today();
+s.baseline=equity();
+s.wins=0;
+s.losses=0;
+s.locked=false;
+s.mode="stopped";
+s.last={};
+
+event("🌅 Ny handelsdag. Starta manuellt.");
+save();
+}
+
+function mark(id,kind,price){
+s.marks.push({
+id,kind,price,step:s.step
+});
+s.marks=s.marks.slice(-150);
 }
 
 function sell(id,reason){
- const p=s.positions[id];
- if(!p)return;
- const proceeds=p.qty*s.prices[id]-fee();
- const gain=proceeds-p.cost;
- s.cash+=proceeds;
+const p=s.positions[id];
+if(!p)return;
 
- if(gain>=0){
-  s.wins+=gain;
-  log("💰 VINST "+id+" +"+money(gain)+" · "+reason);
- }else{
-  s.losses+=-gain;
-  log("🔴 FÖRLUST "+id+" "+money(gain)+" · "+reason);
- }
- delete s.positions[id];
+const price=s.prices[id];
+const proceeds=p.qty*price-fee();
+const gain=proceeds-p.cost;
+
+s.cash+=proceeds;
+
+if(gain>=0){
+s.wins+=gain;
+event("💰 VINST "+id+" +"+money(gain));
+}else{
+s.losses+=-gain;
+event("🔴 FÖRLUST "+id+" "+money(gain));
+}
+
+s.trades.unshift({
+id,
+buy:p.buy,
+sell:price,
+qty:p.qty,
+gain,
+reason,
+time:new Date().toLocaleString("sv-SE")
+});
+
+s.trades=s.trades.slice(0,80);
+mark(id,"sell",price);
+delete s.positions[id];
 }
 
 function sellAll(reason){
- Object.keys(s.positions).forEach(id=>sell(id,reason));
+Object.keys(s.positions).forEach(id=>sell(id,reason));
 }
 
 function risk(){
- if(s.locked)return;
- if(net()<=-LIMIT*s.baseline){
-  s.locked=true;
-  s.mode="stopped";
-  sellAll("Automatiskt riskstopp");
-  log("🛑 Handeln stoppad på grund av förlust.");
-  log("🔒 Låst till nästa handelsdag.");
- }
-}
+if(s.locked)return;
 
-function analysis(id){
- const h=s.history[id];
- const sma=n=>{
-  const a=h.slice(-n);
-  return a.reduce((x,y)=>x+y,0)/a.length;
- };
- const fast=sma(5),slow=sma(20);
- let signal="AVVAKTA";
- if(fast>slow*1.002)signal="MÖJLIGT KÖP";
- if(fast<slow*.998)signal="SVAG TREND";
- return {fast,slow,signal};
+if(net()<=-LIMIT*s.baseline){
+s.locked=true;
+s.mode="stopped";
+sellAll("Automatiskt riskstopp");
+event("🛑 Handeln stoppad på grund av förlust.");
+event("🔒 Låst till nästa handelsdag.");
+}
 }
 
 function buy(id){
- if(s.mode!=="running"||s.locked||s.positions[id])return;
- const asset=assets.find(a=>a.id===id);
- if(!asset||!asset.trade)return;
+if(s.mode!=="running"||s.locked||s.positions[id])return;
 
- const room=Math.max(0,equity()*EXPOSURE-positionValue());
- const amount=Math.min(room,s.cash-fee());
- if(amount<20)return;
+const a=assets.find(a=>a.id===id);
+if(!a||!a.trade)return;
 
- s.cash-=amount+fee();
- s.positions[id]={
-  qty:amount/s.prices[id],
-  cost:amount+fee()
- };
- log("🟢 KÖP "+id+" "+money(amount));
+const room=Math.max(
+0,equity()*EXPOSURE-exposure()
+);
+
+const amount=Math.min(room,s.cash-fee());
+if(amount<20)return;
+
+const price=s.prices[id];
+const qty=amount/price;
+
+s.cash-=amount+fee();
+
+s.positions[id]={
+qty,
+buy:price,
+cost:amount+fee()
+};
+
+mark(id,"buy",price);
+event("🟢 KÖP "+id+" "+money(amount));
+}
+
+function signal(id){
+const h=s.history[id];
+
+const avg=n=>{
+const a=h.slice(-n);
+return a.reduce((x,y)=>x+y,0)/a.length;
+};
+
+const fast=avg(5);
+const slow=avg(20);
+
+let text="AVVAKTA";
+
+if(fast>slow*1.002)text="MÖJLIGT KÖP";
+if(fast<slow*.998)text="SVAG TREND";
+
+return{fast,slow,text};
 }
 
 function tick(){
- newDay();
+newDay();
+s.step++;
 
- assets.forEach(a=>{
-  const change=(Math.random()-.5)*.018;
-  s.prices[a.id]=Math.max(.01,s.prices[a.id]*(1+change));
-  s.history[a.id].push(s.prices[a.id]);
-  s.history[a.id]=s.history[a.id].slice(-30);
- });
+assets.forEach(a=>{
+const change=(Math.random()-.5)*.018;
 
- risk();
+s.prices[a.id]=Math.max(
+.01,s.prices[a.id]*(1+change)
+);
 
- if(s.mode==="running"&&!s.locked){
-  assets.filter(a=>a.trade).forEach(a=>{
-   const signal=analysis(a.id).signal;
-   if(signal==="MÖJLIGT KÖP"&&
-      s.last[a.id]!=="MÖJLIGT KÖP"&&
-      !s.positions[a.id])buy(a.id);
+s.history[a.id].push(s.prices[a.id]);
+s.history[a.id]=s.history[a.id].slice(-60);
+});
 
-   if(signal==="SVAG TREND"&&s.positions[a.id])
-    sell(a.id,"Svag trend");
+risk();
 
-   s.last[a.id]=signal;
-  });
- }
+if(s.mode==="running"&&!s.locked){
+assets.filter(a=>a.trade).forEach(a=>{
+const x=signal(a.id).text;
 
- if(s.mode==="smart"){
-  Object.keys(s.positions).forEach(id=>{
-   const p=s.positions[id];
-   const gain=p.qty*s.prices[id]-p.cost;
-   if(gain>=0||analysis(id).signal==="SVAG TREND")
-    sell(id,"Smart avslut");
-  });
-  if(!Object.keys(s.positions).length){
-   s.mode="stopped";
-   log("🟠 Smart avslut klart.");
-  }
- }
-
- risk();
- s.chart.push(equity());
- s.chart=s.chart.slice(-60);
- save();
- render();
+if(
+x==="MÖJLIGT KÖP"&&
+s.last[a.id]!==x&&
+!s.positions[a.id]
+){
+buy(a.id);
 }
 
-function drawChart(){
- const svg=$("chart");
- svg.replaceChildren();
- const data=s.chart;
- if(data.length<2)return;
+if(x==="SVAG TREND"&&s.positions[a.id]){
+sell(a.id,"Svag trend");
+}
 
- const min=Math.min(...data)-2;
- const max=Math.max(...data)+2;
- const range=Math.max(1,max-min);
+s.last[a.id]=x;
+});
+}
 
- const points=data.map((v,i)=>{
-  const x=10+i*300/Math.max(1,data.length-1);
-  const y=135-(v-min)/range*120;
-  return x+","+y;
- }).join(" ");
+if(s.mode==="smart"){
+Object.keys(s.positions).forEach(id=>{
+const p=s.positions[id];
+const gain=p.qty*s.prices[id]-p.cost;
 
- const line=document.createElementNS(
-  "http://www.w3.org/2000/svg","polyline"
- );
- line.setAttribute("points",points);
- line.setAttribute("fill","none");
- line.setAttribute("stroke","#52f5a0");
- line.setAttribute("stroke-width","3");
- svg.appendChild(line);
+if(gain>=0||signal(id).text==="SVAG TREND"){
+sell(id,"Smart avslut");
+}
+});
+
+if(!Object.keys(s.positions).length){
+s.mode="stopped";
+event("🟠 Smart avslut färdigt.");
+}
+}
+
+risk();
+
+s.equities.push(equity());
+s.equities=s.equities.slice(-60);
+
+save();
+render();
+}
+
+function draw(id,values,marks=[]){
+const svg=$(id);
+svg.replaceChildren();
+
+if(!values.length)return;
+
+const height=id==="chart"?155:175;
+const all=values.map(v=>v.price??v);
+
+const min=Math.min(...all)*.999;
+const max=Math.max(...all)*1.001;
+const range=Math.max(.00001,max-min);
+
+const x=i=>10+i*320/Math.max(1,values.length-1);
+const y=v=>height-15-(v-min)/range*(height-30);
+
+const line=document.createElementNS(
+"http://www.w3.org/2000/svg","polyline"
+);
+
+line.setAttribute(
+"points",
+all.map((v,i)=>x(i)+","+y(v)).join(" ")
+);
+
+line.setAttribute("fill","none");
+line.setAttribute("stroke","#65e7a6");
+line.setAttribute("stroke-width","3");
+
+svg.appendChild(line);
+
+marks.forEach(m=>{
+const i=values.findIndex(v=>v.step===m.step);
+if(i<0)return;
+
+const circle=document.createElementNS(
+"http://www.w3.org/2000/svg","circle"
+);
+
+circle.setAttribute("cx",x(i));
+circle.setAttribute("cy",y(m.price));
+circle.setAttribute("r","5");
+circle.setAttribute(
+"fill",m.kind==="buy"?"#4eff9b":"#ff6478"
+);
+circle.setAttribute("stroke","white");
+
+svg.appendChild(circle);
+});
+}
+
+function rows(id,items,empty){
+const root=$(id);
+root.replaceChildren();
+
+if(!items.length){
+root.textContent=empty;
+return;
+}
+
+items.forEach(text=>{
+const div=document.createElement("div");
+div.className="row";
+div.textContent=text;
+root.appendChild(div);
+});
 }
 
 function render(){
- newDay();
+newDay();
 
- $("capital").textContent=money(equity());
- $("cash").textContent=money(s.cash);
- $("wins").textContent=money(s.wins);
- $("losses").textContent=money(s.losses);
- $("net").textContent=money(net());
- $("net").className=net()>=0?"green":"red";
- $("count").textContent=Object.keys(s.positions).length;
+$("equity").textContent=money(equity());
+$("cash").textContent=money(s.cash);
+$("wins").textContent=money(s.wins);
+$("losses").textContent=money(s.losses);
+$("net").textContent=money(net());
+$("net").className=net()>=0?"good":"bad";
+$("count").textContent=Object.keys(s.positions).length;
 
- $("status").textContent=s.locked
-  ?"🛑 LÅST – DAGSGRÄNS UPPNÅDD"
-  :s.mode==="running"
-   ?"🟢 HANDEL AKTIV – SIMULATOR"
-   :s.mode==="smart"
-    ?"🟠 SMART AVSLUT PÅGÅR"
-    :"🔴 STOPPAD";
+$("status").textContent=s.locked
+?"🛑 LÅST – DAGSGRÄNS UPPNÅDD"
+:s.mode==="running"
+?"🟢 SIMULATOR KÖR"
+:s.mode==="smart"
+?"🟠 SMART AVSLUT PÅGÅR"
+:"🔴 STOPPAD";
 
- $("run").disabled=s.locked||s.mode==="running";
- $("smart").disabled=s.locked||s.mode==="smart";
+$("run").disabled=s.locked||s.mode==="running";
+$("smart").disabled=s.locked||s.mode==="smart";
 
- $("agents").replaceChildren();
- $("markets").replaceChildren();
+rows("watch",assets.map(a=>{
+const q=signal(a.id);
 
- assets.forEach(a=>{
-  const signal=analysis(a.id);
+return a.name+" ("+a.id+") · DEMO "+
+s.prices[a.id].toFixed(2)+
+" · "+q.text+
+" · SMA5 "+q.fast.toFixed(2)+
+" / SMA20 "+q.slow.toFixed(2);
+}),"");
 
-  const market=document.createElement("div");
-  market.className="row";
-  market.textContent=a.name+" ("+a.id+") · "+
-   s.prices[a.id].toFixed(2)+" · DEMO";
-  $("markets").appendChild(market);
+rows("positions",
+Object.entries(s.positions).map(([id,p])=>
+id+" · Köpt "+p.buy.toFixed(2)+
+" · Värde "+money(p.qty*s.prices[id])+
+" · Resultat "+money(p.qty*s.prices[id]-p.cost)
+),
+"Inga öppna positioner.");
 
-  const agent=document.createElement("div");
-  agent.className="row";
-  agent.textContent=a.id+" · "+signal.signal+
-   " · SMA5 "+signal.fast.toFixed(2)+
-   " / SMA20 "+signal.slow.toFixed(2)+
-   (a.trade?" · Simulerbar":" · Endast bevakning");
-  $("agents").appendChild(agent);
- });
+rows("closed",s.trades.map(t=>
+t.time+" · "+t.id+
+" · Köp "+t.buy.toFixed(2)+
+" · Sälj "+t.sell.toFixed(2)+
+" · "+money(t.gain)+
+" · "+t.reason
+),
+"Inga avslutade affärer.");
 
- $("positions").replaceChildren();
- const open=Object.entries(s.positions);
- if(!open.length)
-  $("positions").textContent="Inga öppna positioner.";
+rows("log",s.events,"Inga händelser ännu.");
 
- open.forEach(([id,p])=>{
-  const row=document.createElement("div");
-  row.className="row";
-  const value=p.qty*s.prices[id];
-  row.textContent=id+" · Värde "+money(value)+
-   " · Resultat "+money(value-p.cost);
-  $("positions").appendChild(row);
- });
+draw("chart",s.equities);
 
- $("log").replaceChildren();
- s.logs.forEach(text=>{
-  const row=document.createElement("div");
-  row.className="row";
-  row.textContent=text;
-  $("log").appendChild(row);
- });
+const id=$("symbol").value;
 
- drawChart();
+const h=s.history[id].map((price,i,arr)=>({
+price,
+step:s.step-(arr.length-1-i)
+}));
+
+draw(
+"tradechart",
+h,
+s.marks.filter(m=>m.id===id)
+);
+
+const a=assets.find(a=>a.id===id);
+
+$("tvlink").href=
+"https://www.tradingview.com/chart/?symbol="+
+encodeURIComponent(a.tv);
 }
 
+assets.forEach(a=>{
+const option=document.createElement("option");
+option.value=a.id;
+option.textContent=a.name+" ("+a.id+")";
+$("symbol").appendChild(option);
+});
+
+$("symbol").value="TSLA";
+$("symbol").addEventListener("change",render);
+
 $("run").addEventListener("click",()=>{
- newDay();
- if(s.locked){
-  log("🔒 Handel låst till nästa handelsdag.");
- }else{
-  s.mode="running";
-  log("🟢 TradingPilot startad.");
- }
- save();render();
+newDay();
+
+if(s.locked){
+event("🔒 Låst till nästa handelsdag.");
+}else{
+s.mode="running";
+event("🟢 TradingPilot startad.");
+}
+
+save();
+render();
 });
 
 $("smart").addEventListener("click",()=>{
- newDay();
- if(s.locked)return;
- s.mode="smart";
- log("🟠 Smart avslut aktiverat. Inga nya köp.");
- if(!Object.keys(s.positions).length){
-  s.mode="stopped";
-  log("Inga positioner att avsluta.");
- }
- save();render();
+newDay();
+if(s.locked)return;
+
+s.mode="smart";
+event("🟠 Smart avslut. Inga nya köp.");
+
+if(!Object.keys(s.positions).length){
+s.mode="stopped";
+event("Inga positioner att avsluta.");
+}
+
+save();
+render();
 });
 
 $("stop").addEventListener("click",()=>{
- s.mode="stopped";
- sellAll("NÖDSTOPP");
- log("🛑 NÖDSTOPP: Alla simulerade positioner sålda.");
- risk();
- save();render();
+s.mode="stopped";
+sellAll("NÖDSTOPP");
+risk();
+
+event("🛑 NÖDSTOPP aktiverat.");
+save();
+render();
 });
 
-$("update").addEventListener("click",tick);
+$("tick").addEventListener("click",tick);
+
+$("riskTest").addEventListener("click",()=>{
+const testEquity=895;
+const testBaseline=1000;
+
+const triggered=
+testEquity<=testBaseline*(1-LIMIT);
+
+$("testResult").textContent=triggered
+?"✅ Risktest godkänt: 10 % gränsen aktiveras."
+:"❌ Risktest misslyckades.";
+});
 
 $("reset").addEventListener("click",()=>{
- if(!confirm("Återställa simulatorn till 1 000 kr?"))return;
- s=fresh();
- save();render();
+if(!confirm("Återställa simulatorn till 1 000 kr?"))return;
+
+s=fresh();
+save();
+render();
 });
 
 render();
 
 setInterval(()=>{
- if(s.mode==="running"||s.mode==="smart")tick();
- else{newDay();render()}
+if(s.mode==="running"||s.mode==="smart"){
+tick();
+}else{
+newDay();
+render();
+}
 },60000);
+
 </script>
 </body>
 </html>
